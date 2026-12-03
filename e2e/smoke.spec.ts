@@ -19,5 +19,5 @@ test("sections are private", async ({ page }) => {
 
 test("login shows error for blocked account", async ({ page }) => {
   await page.goto("/login?error=AccessDenied");
-  await expect(page.getByText("This account is not allowed.")).toBeVisible();
+  await expect(page.getByText("This Google account isn't on the list", { exact: false })).toBeVisible();
 });
