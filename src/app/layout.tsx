@@ -1,0 +1,29 @@
+import type { Metadata, Viewport } from "next";
+import { Miriam_Libre } from "next/font/google";
+import "./globals.css";
+
+// One family for now. To swap in a custom font later, replace this with
+// next/font/local and keep the --font-display / --font-sans variables.
+const miriam = Miriam_Libre({ subsets: ["hebrew", "latin"], variable: "--font-miriam" });
+
+export const metadata: Metadata = {
+  title: "בית",
+  description: "הבית שלנו, במקום אחד",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e9ece8" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b2124" },
+  ],
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="he" dir="rtl" className={miriam.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}

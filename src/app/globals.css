@@ -1,0 +1,263 @@
+/* Tokens. Paper = plaster wall, ink = drawn walls, paints = room colors. */
+:root {
+  --font-sans: var(--font-miriam);
+  --font-display: var(--font-miriam);
+  --paper: #e9ece8;
+  --ink: #23303a;
+  --ink-soft: #5a676d;
+  --ochre: #e4bf62;
+  --sage: #a7c2a0;
+  --sky: #a3bbd6;
+  --rose: #ddaea4;
+  --on-paint: #23303a;
+  --wall: 4px;
+  --outer-wall: 7px;
+  --radius: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b2124;
+    --ink: #d9e0dc;
+    --ink-soft: #97a39e;
+    --ochre: #9c7c30;
+    --sage: #557558;
+    --sky: #4e6a8c;
+    --rose: #8c5d57;
+    --on-paint: #f1f3ef;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Home header ---------- */
+
+.greeting {
+  font-size: 2.4rem;
+  line-height: 1.05;
+  font-weight: 600;
+ 
+  margin: 8px 0 6px;
+}
+
+.lede {
+  color: var(--ink-soft);
+  margin: 0 0 28px;
+}
+
+/* ---------- Floor plan ----------
+   The grid sits on an ink background; the gaps between rooms are the walls. */
+
+.plan {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1.25fr;
+  grid-template-areas:
+    "expenses expenses inventory"
+    "projects home home";
+  gap: var(--wall);
+  padding: var(--outer-wall);
+  aspect-ratio: 1 / 1.08;
+  background: var(--ink);
+  border-radius: var(--radius);
+}
+
+.room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.plan[data-painted="true"] .room { color: var(--on-paint); }
+.room[data-paint="ochre"] { background: var(--ochre); }
+.room[data-paint="sage"] { background: var(--sage); }
+.room[data-paint="sky"] { background: var(--sky); }
+.room[data-paint="rose"] { background: var(--rose); }
+
+.room-expenses { grid-area: expenses; }
+.room-inventory { grid-area: inventory; }
+.room-projects { grid-area: projects; }
+.room-smart-home { grid-area: home; }
+
+.room-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+
+}
+
+.room-name {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.plan[data-painted="false"] .room-name { opacity: 1; color: var(--ink-soft); }
+
+/* Door openings: a gap in the wall, the color of the hallway (paper). */
+.door {
+  position: absolute;
+  background: var(--paper);
+}
+.room-expenses .door { bottom: calc(-1 * var(--wall)); inset-inline-start: 22%; width: 34px; height: var(--wall); }
+.room-inventory .door { inset-inline-start: calc(-1 * var(--wall)); top: 38%; width: var(--wall); height: 30px; }
+.room-projects .door { inset-inline-end: calc(-1 * var(--wall)); top: 30%; width: var(--wall); height: 30px; }
+.room-smart-home .door { top: calc(-1 * var(--wall)); inset-inline-end: 24%; width: 34px; height: var(--wall); }
+
+/* Front door: an opening in the outer wall with its swing drawn as an arc. */
+.front-door {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 16%;
+  width: 44px;
+  height: var(--outer-wall);
+  background: var(--paper);
+}
+.front-door::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: var(--outer-wall);
+  width: 44px;
+  height: 44px;
+  border-top: 1.5px dashed currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  border-start-end-radius: 44px;
+  color: var(--on-paint);
+  opacity: 0.55;
+}
+.plan[data-painted="false"] .front-door::after { color: var(--ink-soft); }
+
+@media (hover: hover) {
+  .plan[data-painted="true"] .room { transition: filter 120ms ease; }
+  .plan[data-painted="true"] .room:hover { filter: brightness(1.05) saturate(1.08); }
+}
+.plan[data-painted="true"] .room:active { filter: brightness(0.96); }
+.room:focus-visible { outline-offset: -8px; }
+
+/* ---------- Buttons & links ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.text-button {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  font: inherit;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.back {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+/* ---------- Login ---------- */
+
+.login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100dvh;
+}
+.login .plan { width: 62%; max-width: 280px; }
+.login h1 { margin: 0; font-size: 2.4rem; line-height: 1.05; }
+.login p { margin: 6px 0 0; color: var(--ink-soft); max-width: 34ch; }
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-inline-start: var(--wall) solid var(--rose);
+  background: color-mix(in srgb, var(--rose) 24%, var(--paper));
+  color: var(--ink) !important;
+}
+
+/* ---------- Room page ---------- */
+
+.room-header {
+  margin: 12px -20px 24px;
+  padding: 40px 20px 22px;
+  color: var(--on-paint);
+  border-bottom: var(--outer-wall) solid var(--ink);
+}
+.room-header[data-paint="ochre"] { background: var(--ochre); }
+.room-header[data-paint="sage"] { background: var(--sage); }
+.room-header[data-paint="sky"] { background: var(--sky); }
+.room-header[data-paint="rose"] { background: var(--rose); }
+.room-header h1 { margin: 0; font-size: 2.4rem; line-height: 1.05; }
+.room-header p { margin: 4px 0 0; opacity: 0.8; }
+
+.empty {
+  padding: 20px;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+}
+.empty strong { display: block; color: var(--ink); margin-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- Display type ----------
+   Bold display face for names of things (greeting, rooms, page titles). */
+.greeting,
+.room-title,
+.login h1,
+.room-header h1 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+}
+.greeting, .login h1, .room-header h1 { font-size: 2.7rem; line-height: 1; }
+.room-title { font-size: 1.5rem; line-height: 1.05; }

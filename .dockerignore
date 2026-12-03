@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env*
+coverage
+test-results
+playwright-report
+infra
+e2e
+.claude
+.github

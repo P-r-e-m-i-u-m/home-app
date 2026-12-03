@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The home screen floor plan in miniature (mirrored for RTL). -->
+  <rect width="32" height="32" rx="4" fill="#23303a"/>
+  <rect x="13" y="4" width="15" height="10" fill="#e4bf62"/>
+  <rect x="4" y="4" width="7" height="10" fill="#a7c2a0"/>
+  <rect x="21" y="16" width="7" height="12" fill="#a3bbd6"/>
+  <rect x="4" y="16" width="15" height="12" fill="#ddaea4"/>
+</svg>

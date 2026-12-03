@@ -1,0 +1,43 @@
+# Reviewer agent. Runs on every PR. Its job result is a required check,
+# so a FAIL verdict blocks merge.
+name: claude-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Review PR #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Follow your reviewer instructions. Post one summary comment with `gh pr comment`.
+            Finally write exactly PASS or FAIL to the file review-verdict.txt.
+          claude_args: >-
+            --agent reviewer
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Write(review-verdict.txt),Bash(git diff:*),Bash(git log:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+      - name: Verdict
+        run: |
+          test -f review-verdict.txt || { echo "No verdict written"; exit 1; }
+          v=$(tr -d '[:space:]' < review-verdict.txt)
+          echo "Verdict: $v"
+          [ "$v" = "PASS" ]
