@@ -1,0 +1,6 @@
+const PUBLIC_PREFIXES = ["/login", "/api/auth", "/api/health"];
+
+/** Paths reachable without a session. Everything else needs login. */
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}

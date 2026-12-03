@@ -1,0 +1,33 @@
+# home-app
+
+Home management app for 2 people: expenses, inventory, home projects, smart home.
+Plan and stages: `PLAN.md`. Ship small, working slices. Value first.
+
+@AGENTS.md
+
+## Stack
+- Next.js 16 (App Router, TypeScript), `src/`. Request guard is `src/proxy.ts` (not middleware).
+- Auth: Auth.js v5, Google login, allowlist in `ALLOWED_EMAILS` (`src/lib/allowlist.ts`).
+- DB: Firestore. Jobs: Cloud Scheduler -> Cloud Run jobs.
+- Infra: Terraform in `infra/` (GCP project `home-management-516617`, region `me-west1`).
+- Runs on Cloud Run, scale to zero. Monthly budget $20 with billing kill switch.
+
+## Commands
+- `npm run lint` / `npm run typecheck` / `npm test` (unit + coverage) / `npm run test:e2e`
+- `npm run build` before e2e (e2e runs the production server).
+
+## Rules
+- Every change has tests. Logic goes in `src/lib/` with 100% coverage (enforced).
+  Pages and flows are covered by Playwright tests in `e2e/` (mobile viewport).
+- Keep pages thin: they call `src/lib` functions.
+- Mobile first. The main users are on phones.
+- No secrets in the repo. Secrets live in Secret Manager.
+- Cost matters: no always-on resources, no min instances, no Cloud SQL, no paid APIs
+  without a note in the PR saying the monthly cost.
+- Don't change `infra/` and app code in the same PR unless needed.
+- Plain, short English in PRs, issues and comments.
+
+## Workflow
+- One issue -> one branch -> one PR. Branch: `agent/<issue>-<short-name>`.
+- PR must pass `ci` (app, infra) and `claude-review`. Then it auto-merges (squash).
+- Merge to main deploys to Cloud Run automatically.

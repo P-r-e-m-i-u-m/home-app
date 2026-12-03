@@ -1,0 +1,22 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3100;
+
+export default defineConfig({
+  testDir: "e2e",
+  retries: process.env.CI ? 1 : 0,
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
+  webServer: {
+    command: `npm run start -- -p ${PORT}`,
+    url: `http://localhost:${PORT}/api/health`,
+    reuseExistingServer: !process.env.CI,
+    env: {
+      AUTH_SECRET: "e2e-only-secret-not-used-anywhere-else",
+      AUTH_GOOGLE_ID: "e2e",
+      AUTH_GOOGLE_SECRET: "e2e",
+      AUTH_TRUST_HOST: "true",
+      ALLOWED_EMAILS: "e2e@example.com",
+    },
+  },
+});

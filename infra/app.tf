@@ -1,0 +1,154 @@
+resource "google_artifact_registry_repository" "app" {
+  repository_id = "home-app"
+  format        = "DOCKER"
+  location      = var.region
+
+  # Keep storage under the 0.5 GB free tier.
+  cleanup_policies {
+    id     = "keep-last-5"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 5
+    }
+  }
+  cleanup_policies {
+    id     = "delete-rest"
+    action = "DELETE"
+    condition {
+      tag_state = "ANY"
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_firestore_database" "default" {
+  name        = "(default)"
+  location_id = var.region
+  type        = "FIRESTORE_NATIVE"
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_service_account" "runtime" {
+  account_id   = "home-app-runtime"
+  display_name = "home-app Cloud Run runtime"
+}
+
+resource "google_project_iam_member" "runtime_firestore" {
+  project = var.project_id
+  role    = "roles/datastore.user"
+  member  = google_service_account.runtime.member
+}
+
+resource "random_password" "auth_secret" {
+  length  = 48
+  special = false
+}
+
+resource "google_secret_manager_secret" "app" {
+  for_each  = toset(["AUTH_SECRET", "AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET"])
+  secret_id = each.value
+  replication {
+    auto {}
+  }
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_secret_manager_secret_version" "auth_secret" {
+  secret      = google_secret_manager_secret.app["AUTH_SECRET"].id
+  secret_data = random_password.auth_secret.result
+}
+
+# OAuth clients for personal accounts can't be created by API, so the real
+# AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET values are added by hand as new versions.
+# These placeholders only let Cloud Run start before that.
+resource "google_secret_manager_secret_version" "oauth_placeholder" {
+  for_each    = toset(["AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET"])
+  secret      = google_secret_manager_secret.app[each.value].id
+  secret_data = "unset"
+
+  lifecycle {
+    ignore_changes = [secret_data, enabled]
+  }
+}
+
+resource "google_secret_manager_secret_iam_member" "runtime" {
+  for_each  = google_secret_manager_secret.app
+  secret_id = each.value.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.runtime.member
+}
+
+resource "google_cloud_run_v2_service" "app" {
+  name                = "home-app"
+  location            = var.region
+  ingress             = "INGRESS_TRAFFIC_ALL"
+  deletion_protection = false
+
+  template {
+    service_account = google_service_account.runtime.email
+
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 2
+    }
+
+    containers {
+      # Real image is set by the deploy workflow.
+      image = "us-docker.pkg.dev/cloudrun/container/hello"
+
+      resources {
+        limits            = { cpu = "1", memory = "512Mi" }
+        cpu_idle          = true
+        startup_cpu_boost = true
+      }
+
+      env {
+        name  = "ALLOWED_EMAILS"
+        value = var.allowed_emails
+      }
+      env {
+        name  = "AUTH_TRUST_HOST"
+        value = "true"
+      }
+
+      dynamic "env" {
+        for_each = google_secret_manager_secret.app
+        content {
+          name = env.key
+          value_source {
+            secret_key_ref {
+              secret  = env.value.secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      template[0].containers[0].image,
+      template[0].revision,
+      template[0].labels,
+      client,
+      client_version,
+    ]
+  }
+
+  depends_on = [
+    google_secret_manager_secret_iam_member.runtime,
+    google_secret_manager_secret_version.auth_secret,
+    google_secret_manager_secret_version.oauth_placeholder,
+  ]
+}
+
+# The app does its own Google login + allowlist, so the URL is public.
+resource "google_cloud_run_v2_service_iam_member" "public" {
+  name     = google_cloud_run_v2_service.app.name
+  location = var.region
+  role     = "roles/run.invoker"
+  member   = "allUsers"
+}
