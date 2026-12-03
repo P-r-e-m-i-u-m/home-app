@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Familjen_Grotesk } from "next/font/google";
+import { Frank_Ruhl_Libre, IBM_Plex_Sans_Hebrew } from "next/font/google";
 import "./globals.css";
 
-const sans = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
+const display = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-display" });
+const sans = IBM_Plex_Sans_Hebrew({
+  subsets: ["hebrew", "latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
-  title: "Home",
-  description: "Our home, in one place",
+  title: "בית",
+  description: "הבית שלנו, במקום אחד",
 };
 
 export const viewport: Viewport = {
@@ -20,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="he" dir="rtl" className={`${display.variable} ${sans.variable}`}>
       <body>{children}</body>
     </html>
   );

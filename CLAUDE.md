@@ -21,6 +21,8 @@ Plan and stages: `PLAN.md`. Ship small, working slices. Value first.
   Pages and flows are covered by Playwright tests in `e2e/` (mobile viewport).
 - Keep pages thin: they call `src/lib` functions.
 - Mobile first. The main users are on phones.
+- UI is Hebrew only, RTL (`<html lang="he" dir="rtl">`). Write UI copy in Hebrew.
+  Use logical CSS (inline-start/end, not left/right). Code, PRs and issues stay English.
 - No secrets in the repo. Secrets live in Secret Manager.
 - Cost matters: no always-on resources, no min instances, no Cloud SQL, no paid APIs
   without a note in the PR saying the monthly cost.

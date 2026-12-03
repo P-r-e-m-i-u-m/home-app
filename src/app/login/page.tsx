@@ -8,12 +8,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="login">
       <FloorPlan painted={false} />
       <div>
-        <h1>Home</h1>
-        <p>Expenses, supplies, projects and the house itself. For the two of us.</p>
+        <h1>בית</h1>
+        <p>הוצאות, מצרכים, פרויקטים והבית עצמו. בשביל שנינו.</p>
       </div>
       {error && (
         <p className="error" role="alert">
-          This Google account isn&apos;t on the list. Sign in with one of our accounts.
+          חשבון ה-Google הזה לא ברשימה. צריך להתחבר עם אחד החשבונות שלנו.
         </p>
       )}
       <form
@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           await signIn("google", { redirectTo: "/" });
         }}
       >
-        <button className="button" type="submit">Sign in with Google</button>
+        <button className="button" type="submit">התחברות עם Google</button>
       </form>
     </main>
   );

@@ -11,7 +11,9 @@ Design language (tokens live in `src/app/globals.css`):
   with its own paint color (ochre, sage, sky, rose). New sections get a new room.
 - Paper (plaster) background, ink walls. Walls are structure: thick outer wall,
   thin inner walls, door openings as gaps.
-- One typeface: Familjen Grotesk. Sentence case. No all-caps labels.
+- Hebrew, RTL. Frank Ruhl Libre for names of things (greeting, rooms, page titles);
+  IBM Plex Sans Hebrew for everything else. No negative letter-spacing on Hebrew.
+- Logical CSS only (inline-start/end). Back arrows point right (→).
 - Room pages open with a band in the room's paint color.
 - Quiet everywhere else: no shadows, no gradients, small radius (3px).
 - Motion only as feedback to a tap.

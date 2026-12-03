@@ -8,7 +8,7 @@ describe("sections", () => {
   });
 
   it("finds by slug", () => {
-    expect(findSection("expenses")?.title).toBe("Expenses");
+    expect(findSection("expenses")?.title).toBe("הוצאות");
   });
 
   it("returns undefined for unknown slug", () => {

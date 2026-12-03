@@ -7,8 +7,8 @@ export default async function Home() {
 
   return (
     <main>
-      <h1 className="greeting">{name ? `Hi ${name}` : "Hi"}</h1>
-      <p className="lede">Pick a room.</p>
+      <h1 className="greeting">{name ? `היי ${name}` : "היי"}</h1>
+      <p className="lede">לאיזה חדר נכנסים?</p>
       <FloorPlan />
       <form
         style={{ marginTop: 28 }}
@@ -17,7 +17,7 @@ export default async function Home() {
           await signOut({ redirectTo: "/login" });
         }}
       >
-        <button className="text-button" type="submit">Sign out</button>
+        <button className="text-button" type="submit">התנתקות</button>
       </form>
     </main>
   );
