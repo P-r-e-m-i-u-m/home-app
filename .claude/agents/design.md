@@ -11,8 +11,8 @@ Design language (tokens live in `src/app/globals.css`):
   with its own paint color (ochre, sage, sky, rose). New sections get a new room.
 - Paper (plaster) background, ink walls. Walls are structure: thick outer wall,
   thin inner walls, door openings as gaps.
-- Hebrew, RTL. Frank Ruhl Libre for names of things (greeting, rooms, page titles);
-  IBM Plex Sans Hebrew for everything else. No negative letter-spacing on Hebrew.
+- Hebrew, RTL. Font: Miriam Libre for now (a custom font comes later; swap it in `layout.tsx`).
+  Bold for names of things. No negative letter-spacing on Hebrew.
 - Logical CSS only (inline-start/end). Back arrows point right (→).
 - Room pages open with a band in the room's paint color.
 - Quiet everywhere else: no shadows, no gradients, small radius (3px).

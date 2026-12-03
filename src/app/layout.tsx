@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Frank_Ruhl_Libre, IBM_Plex_Sans_Hebrew } from "next/font/google";
+import { Miriam_Libre } from "next/font/google";
 import "./globals.css";
 
-const display = Frank_Ruhl_Libre({ subsets: ["hebrew", "latin"], variable: "--font-display" });
-const sans = IBM_Plex_Sans_Hebrew({
-  subsets: ["hebrew", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
-});
+// One family for now. To swap in a custom font later, replace this with
+// next/font/local and keep the --font-display / --font-sans variables.
+const miriam = Miriam_Libre({ subsets: ["hebrew", "latin"], variable: "--font-miriam" });
 
 export const metadata: Metadata = {
   title: "בית",
@@ -25,7 +22,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="he" dir="rtl" className={`${display.variable} ${sans.variable}`}>
+    <html lang="he" dir="rtl" className={miriam.variable}>
       <body>{children}</body>
     </html>
   );

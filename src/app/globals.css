@@ -1,5 +1,7 @@
 /* Tokens. Paper = plaster wall, ink = drawn walls, paints = room colors. */
 :root {
+  --font-sans: var(--font-miriam);
+  --font-display: var(--font-miriam);
   --paper: #e9ece8;
   --ink: #23303a;
   --ink-soft: #5a676d;
@@ -249,13 +251,13 @@ a { color: inherit; }
 }
 
 /* ---------- Display type ----------
-   Frank Ruhl Libre for names of things (greeting, rooms, page titles). */
+   Bold display face for names of things (greeting, rooms, page titles). */
 .greeting,
 .room-title,
 .login h1,
 .room-header h1 {
-  font-family: var(--font-display), serif;
-  font-weight: 600;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
 }
 .greeting, .login h1, .room-header h1 { font-size: 2.7rem; line-height: 1; }
 .room-title { font-size: 1.5rem; line-height: 1.05; }
