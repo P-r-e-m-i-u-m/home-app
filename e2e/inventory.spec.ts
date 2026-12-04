@@ -57,7 +57,8 @@ test("add items, run one low, see it in the low list, shopping list and home roo
   await expect(page.getByRole("heading", { name: "צריך לקנות" })).toBeVisible();
 
   await page.getByRole("link", { name: "רשימת קניות" }).click();
-  await expect(page.getByTestId("shopping-list")).toContainText(`${milk} · שופרסל · ₪7.90`);
+  await expect(page.getByTestId("shopping-list").getByRole("heading", { name: /^שופרסל/, level: 2 })).toBeVisible();
+  await expect(page.getByTestId("shopping-list")).toContainText(milk);
 
   await page.goto("/");
   await expect(page.locator(".room-inventory .room-live")).toHaveText("דבר אחד לקנות");
@@ -325,10 +326,12 @@ test("categories: guess from the name, group both ways, grouped shopping list", 
   await expect(low).toContainText(milk);
   await page.getByRole("link", { name: "רשימת קניות" }).click();
   const list = page.getByTestId("shopping-list");
-  await expect(list.getByRole("heading", { level: 2 })).toHaveText(["מוצרי חלב וביצים", "ניקיון"]);
-  await expect(list.locator("section").first()).toContainText(milk);
-  await expect(list.locator("section").first()).toContainText(cheese);
-  await expect(list.locator("section").last()).toContainText(soap);
+  const groups = list.getByRole("heading", { level: 3 });
+  await expect(groups.filter({ hasText: "מוצרי חלב וביצים" })).toBeVisible();
+  await expect(groups.filter({ hasText: "ניקיון" })).toBeVisible();
+  await expect(list).toContainText(milk);
+  await expect(list).toContainText(cheese);
+  await expect(list).toContainText(soap);
 
   // Put them in stock, so they show in the groups below "צריך לקנות".
   await page.goto("/inventory");

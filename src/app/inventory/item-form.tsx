@@ -15,6 +15,7 @@ export type ItemValues = {
   /** "yes" or "no". */
   counted: string;
   store: string;
+  note: string;
   price: string;
 };
 
@@ -144,6 +145,12 @@ export function ItemForm({ places, categories, units, countedUnits, initial, id 
         <span>איפה קונים (לא חובה)</span>
         <input name="store" defaultValue={v.store} autoComplete="off" maxLength={80} aria-invalid={!!e.store} />
         {e.store && <small className="field-error" role="alert">{e.store}</small>}
+      </label>
+
+      <label className="field">
+        <span>הערה (מותג, 3%… לא חובה)</span>
+        <input name="note" defaultValue={v.note} autoComplete="off" maxLength={60} aria-invalid={!!e.note} />
+        {e.note && <small className="field-error" role="alert">{e.note}</small>}
       </label>
 
       <label className="field">

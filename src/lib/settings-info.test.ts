@@ -23,6 +23,9 @@ beforeEach(() => {
 const now = new Date("2026-12-04T08:00:00Z");
 const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
 const item = (id: string, o: Partial<Item> = {}): Item => ({
+  note: "",
+  checked: false,
+  addedBy: "",
   id,
   name: id,
   place: "מזווה",

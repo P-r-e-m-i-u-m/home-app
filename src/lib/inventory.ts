@@ -34,6 +34,7 @@ export const DEFAULT_CATEGORY: Category = "אחר";
 
 export const MAX_NAME_LENGTH = 80;
 export const MAX_STORE_LENGTH = 80;
+export const MAX_NOTE_LENGTH = 60;
 export const MAX_QUANTITY = 9999;
 export const DEFAULT_WANT = 1;
 
@@ -81,6 +82,12 @@ export type Item = {
   hiddenUntil: string | null;
   /** Where to buy ("" when not set). */
   store: string;
+  /** Brand, fat %, size… ("" when not set). Shown on the shopping list. */
+  note: string;
+  /** In the cart right now (ticked in the store). Shared by both phones. */
+  checked: boolean;
+  /** First name of who put it on the list ("" when unknown). */
+  addedBy: string;
   /** Integer agorot, or null when not set. */
   price: number | null;
   createdAt: string;
@@ -96,13 +103,14 @@ export type ItemInput = {
   /** "yes" or "no". Empty follows the unit. */
   counted?: string;
   store?: string;
+  note?: string;
   price?: string;
 };
 
 export type ItemField = keyof ItemInput;
 export type ItemErrors = Partial<Record<ItemField, string>>;
 /** What the form edits. State, need-now and hiding are changed by the row buttons. */
-export type ValidItem = Omit<Item, "id" | "createdAt" | "state" | "needNow" | "hiddenUntil">;
+export type ValidItem = Omit<Item, "id" | "createdAt" | "state" | "needNow" | "hiddenUntil" | "checked" | "addedBy">;
 export type ItemValidation = { ok: true; value: ValidItem } | { ok: false; errors: ItemErrors };
 
 export const ERRORS = {
@@ -114,6 +122,7 @@ export const ERRORS = {
   want: `מספר בין 0 ל-${MAX_QUANTITY}, עד שתי ספרות אחרי הנקודה`,
   counted: "צריך לבחור אם לספור כמויות",
   store: `המקום לקנייה ארוך מדי (עד ${MAX_STORE_LENGTH} תווים)`,
+  note: `ההערה ארוכה מדי (עד ${MAX_NOTE_LENGTH} תווים)`,
   price: "המחיר צריך להיות גדול מאפס, עד שתי ספרות אחרי הנקודה",
 } as const;
 
@@ -164,6 +173,9 @@ export function validateItem(input: ItemInput): ItemValidation {
   const store = (input.store ?? "").trim();
   if (store.length > MAX_STORE_LENGTH) errors.store = ERRORS.store;
 
+  const note = (input.note ?? "").trim();
+  if (note.length > MAX_NOTE_LENGTH) errors.note = ERRORS.note;
+
   const priceRaw = (input.price ?? "").trim();
   const price = priceRaw === "" ? null : (parseAmountToAgorot(priceRaw) ?? undefined);
   if (price === undefined) errors.price = ERRORS.price;
@@ -171,7 +183,7 @@ export function validateItem(input: ItemInput): ItemValidation {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, place: place as Place, category: category as Category, amount: amount!, unit: unit as Unit, want: want!, counted, store, price: price! },
+    value: { name, place: place as Place, category: category as Category, amount: amount!, unit: unit as Unit, want: want!, counted, store, note, price: price! },
   };
 }
 
@@ -260,26 +272,22 @@ export function lowCountText(count: number): string {
   return `${count} דברים לקנות`;
 }
 
+/** How many to buy on one trip: at least one step, or what is missing. */
+export function buyQuantity(item: Pick<Item, "amount" | "want" | "unit">): number {
+  return Math.max(stepFor(item.unit), toBuy(item));
+}
+
+/** Name and how many: "חלב ×2", "קמח 2 ק״ג", "ביצים" (no "×1" for יח׳, nothing for items we do not count). */
+export function buyLabel(item: Item): string {
+  if (!item.counted) return item.name;
+  const n = buyQuantity(item);
+  if (item.unit !== DEFAULT_UNIT) return `${item.name} ${formatAmount(n, item.unit)}`;
+  return n > 1 ? `${item.name} ×${formatQuantity(n)}` : item.name;
+}
+
 /** One shopping line: "חלב ×2 · שופרסל · ₪7.90", "קמח 2 ק״ג" (no "×1" for יח׳). */
 export function shoppingLine(item: Item): string {
-  const n = Math.max(stepFor(item.unit), toBuy(item));
-  let label = item.name;
-  if (!item.counted) label = item.name;
-  else if (item.unit !== DEFAULT_UNIT) label = `${item.name} ${formatAmount(n, item.unit)}`;
-  else if (n > 1) label = `${item.name} ×${formatQuantity(n)}`;
-  return [label, item.store, item.price === null ? "" : formatShekel(item.price)].filter(Boolean).join(" · ");
-}
-
-/** Items to buy, grouped by category in supermarket order. */
-export function shoppingGroups(items: readonly Item[]): CategoryGroup[] {
-  return groupByCategory(lowItems(items));
-}
-
-/** Plain text for copying, with a header per category. Empty string when nothing is low. */
-export function shoppingListText(items: readonly Item[]): string {
-  const groups = shoppingGroups(items);
-  if (groups.length === 0) return "";
-  return ["רשימת קניות", ...groups.flatMap((g) => ["", g.category, ...g.items.map((i) => `- ${shoppingLine(i)}`)])].join("\n");
+  return [buyLabel(item), item.store, item.price === null ? "" : formatShekel(item.price)].filter(Boolean).join(" · ");
 }
 
 export type ViewMode = "category" | "place";
@@ -301,7 +309,7 @@ export function priceInputText(price: number | null): string {
 }
 
 /** Items saved before "want", units, categories, counting and need-now existed read with defaults. */
-type StoredItem = Omit<Item, "want" | "unit" | "category" | "counted" | "state" | "needNow" | "hiddenUntil"> & {
+type StoredItem = Omit<Item, "want" | "unit" | "category" | "counted" | "state" | "needNow" | "hiddenUntil" | "note" | "checked" | "addedBy"> & {
   want?: number;
   lowAt?: number;
   unit?: Unit;
@@ -310,10 +318,13 @@ type StoredItem = Omit<Item, "want" | "unit" | "category" | "counted" | "state" 
   state?: StockState;
   needNow?: boolean;
   hiddenUntil?: string | null;
+  note?: string;
+  checked?: boolean;
+  addedBy?: string;
 };
 
 export function fromStored(s: StoredItem): Item {
-  const { lowAt, want, unit, category, counted, state, needNow, hiddenUntil, ...rest } = s;
+  const { lowAt, want, unit, category, counted, state, needNow, hiddenUntil, note, checked, addedBy, ...rest } = s;
   return {
     ...rest,
     category: category ?? DEFAULT_CATEGORY,
@@ -323,6 +334,9 @@ export function fromStored(s: StoredItem): Item {
     state: state ?? "have",
     needNow: needNow ?? false,
     hiddenUntil: hiddenUntil ?? null,
+    note: note ?? "",
+    checked: checked ?? false,
+    addedBy: addedBy ?? "",
   };
 }
 
@@ -341,10 +355,10 @@ export async function getItem(db: Db, id: string): Promise<Item | undefined> {
 
 export type AddItemResult = { ok: true; item: Item } | { ok: false; errors: ItemErrors };
 
-export async function addItem(db: Db, input: ItemInput, now: Date = new Date()): Promise<AddItemResult> {
+export async function addItem(db: Db, input: ItemInput, now: Date = new Date(), addedBy = ""): Promise<AddItemResult> {
   const result = validateItem(input);
   if (!result.ok) return result;
-  const created = await stored(db).create({ ...result.value, state: "have", needNow: false, hiddenUntil: null, createdAt: now.toISOString() });
+  const created = await stored(db).create({ ...result.value, state: "have", needNow: false, hiddenUntil: null, checked: false, addedBy, createdAt: now.toISOString() });
   return { ok: true, item: fromStored(created) };
 }
 
@@ -390,17 +404,17 @@ export async function adjustWant(db: Db, id: string, direction: number): Promise
 
 /** "יש לנו הכול": amount = want, and it is no longer marked as needed. */
 export async function haveAll(db: Db, id: string): Promise<void> {
-  await mutateItem(db, id, (item) => ({ amount: item.want, needNow: false }));
+  await mutateItem(db, id, (item) => ({ amount: item.want, needNow: false, checked: false }));
 }
 
 /** The cart button. Turning it off only clears the flag: low items stay listed. */
-export async function toggleNeedNow(db: Db, id: string): Promise<void> {
-  await mutateItem(db, id, (item) => ({ needNow: !item.needNow }));
+export async function toggleNeedNow(db: Db, id: string, by = ""): Promise<void> {
+  await mutateItem(db, id, (item) => (item.needNow ? { needNow: false, checked: false } : { needNow: true, addedBy: by }));
 }
 
 /** "הוסף לרשימה" on a suggestion. */
-export async function addToList(db: Db, id: string): Promise<void> {
-  await mutateItem(db, id, () => ({ needNow: true }));
+export async function addToList(db: Db, id: string, by = ""): Promise<void> {
+  await mutateItem(db, id, () => ({ needNow: true, addedBy: by }));
 }
 
 /** "לא צריך": hide the suggestion for a week. */
@@ -411,7 +425,7 @@ export async function dismissSuggestion(db: Db, id: string, now: Date = new Date
 
 /** Tap on the chip of an item we do not count. */
 export async function cycleState(db: Db, id: string): Promise<void> {
-  await mutateItem(db, id, (item) => (item.counted ? undefined : { state: nextState(item.state) }));
+  await mutateItem(db, id, (item) => (item.counted ? undefined : { state: nextState(item.state), checked: false }));
 }
 
 export async function deleteItem(db: Db, id: string): Promise<void> {

@@ -632,3 +632,21 @@ span.month-step { border-color: transparent; }
 .info-list dt { color: var(--ink-soft); }
 .info-list dd { margin: 0; font-weight: 700; }
 .field-hint { color: var(--ink-soft); }
+
+/* Shopping list: tick in the store, finish per store. */
+.shop-store { margin-top: 20px; padding-bottom: 8px; }
+.shop-store-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 12px; background: var(--sage); color: var(--on-paint); border-radius: var(--radius); font-size: 1.2rem; }
+.shop-store-title small { font-size: 0.875rem; font-weight: 400; }
+.shop-line { border-bottom: 1.5px solid var(--ink-soft); }
+.shop-tap { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.shop-box { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: var(--radius); font-weight: 700; }
+.shop-text { display: flex; flex-direction: column; min-width: 0; }
+.shop-name { font-weight: 700; overflow-wrap: anywhere; }
+.shop-done .shop-name { text-decoration: line-through; }
+.shop-done .shop-box { background: var(--sage); color: var(--on-paint); border-color: var(--sage); }
+.shop-done .shop-text { opacity: 0.6; }
+.shop-finish { position: sticky; bottom: 0; padding: 12px 0; background: var(--paper); }
+.shop-sheet { border: var(--wall) solid var(--ink); border-radius: var(--radius); padding: 12px; display: grid; gap: 8px; background: var(--paper); }
+.shop-sheet-title { margin: 0; font-weight: 700; }
+.toast { position: fixed; inset-inline: 12px; bottom: 12px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; background: var(--ink); color: var(--paper); border-radius: var(--radius); }
+.toast-undo { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--paper); border-radius: var(--radius); background: transparent; color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }

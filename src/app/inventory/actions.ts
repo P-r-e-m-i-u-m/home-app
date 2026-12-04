@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { firstName } from "@/lib/users";
 import { getDb } from "@/lib/db";
 import {
   addItem,
@@ -27,10 +28,16 @@ export type ItemFormState = {
   values?: Record<string, string>;
 };
 
-const FIELDS: ItemField[] = ["name", "place", "category", "amount", "unit", "want", "counted", "store", "price"];
+const FIELDS: ItemField[] = ["name", "place", "category", "amount", "unit", "want", "counted", "store", "note", "price"];
 
 async function signedIn(): Promise<boolean> {
   return !!(await auth())?.user?.email;
+}
+
+/** First name of the signed-in user, or "". */
+async function whoAmI(): Promise<string> {
+  const user = (await auth())?.user;
+  return user?.email ? firstName(user.name, user.email) : "";
 }
 
 /** Add (no `id` field) or edit (with `id`). Goes back to the list when saved. */
@@ -39,7 +46,7 @@ export async function saveItem(_prev: ItemFormState, formData: FormData): Promis
   if (!(await signedIn())) return { errors: { name: "צריך להתחבר מחדש" }, values };
   const id = String(formData.get("id") ?? "");
   const db = getDb();
-  const result = id ? await updateItem(db, id, values) : await addItem(db, values);
+  const result = id ? await updateItem(db, id, values) : await addItem(db, values, new Date(), await whoAmI());
   if (result.ok || "notFound" in result) {
     revalidatePath("/", "layout");
     redirect("/inventory");
@@ -71,13 +78,13 @@ export async function rowAction(id: string, action: RowAction) {
       await haveAll(db, id);
       break;
     case "cart":
-      await toggleNeedNow(db, id);
+      await toggleNeedNow(db, id, await whoAmI());
       break;
     case "state":
       await cycleState(db, id);
       break;
     case "addToList":
-      await addToList(db, id);
+      await addToList(db, id, await whoAmI());
       break;
     case "dismiss":
       await dismissSuggestion(db, id);

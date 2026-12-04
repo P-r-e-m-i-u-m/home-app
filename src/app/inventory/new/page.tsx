@@ -15,7 +15,7 @@ export default function NewItemPage() {
         categories={CATEGORIES}
         units={UNITS}
         countedUnits={COUNTED_UNITS}
-        initial={{ name: "", place: "", category: "", amount: "1", unit: DEFAULT_UNIT, want: String(DEFAULT_WANT), counted: "yes", store: "", price: "" }}
+        initial={{ name: "", place: "", category: "", amount: "1", unit: DEFAULT_UNIT, want: String(DEFAULT_WANT), counted: "yes", store: "", note: "", price: "" }}
       />
     </main>
   );

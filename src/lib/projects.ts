@@ -36,6 +36,8 @@ export type ProjectItem = {
   /** Integer agorot. Only "buy" items have one; null when not set. */
   price: number | null;
   done: boolean;
+  /** In the cart on the shopping list. Missing (older items) means no. */
+  checked?: boolean;
   createdAt: string;
 };
 
