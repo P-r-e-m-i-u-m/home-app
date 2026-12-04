@@ -645,6 +645,8 @@ span.month-step { border-color: transparent; }
   border-radius: var(--radius);
 }
 
+/* Settings: learned items stay closed until asked for. */
+.learn-group summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 /* ---------- Shopping list ---------- */
 .inv-low-link {
   display: flex;
